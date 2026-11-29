@@ -170,3 +170,4 @@ C:\Users\giugg\Desktop\Coding\Projects\GameNect\backend\GameNect.Api\bin\Debug\n
 C:\Users\giugg\Desktop\Coding\Projects\GameNect\backend\GameNect.Api\bin\Debug\net11.0\runtimes\win-arm64\native\Microsoft.Data.SqlClient.SNI.dll
 C:\Users\giugg\Desktop\Coding\Projects\GameNect\backend\GameNect.Api\bin\Debug\net11.0\runtimes\win-x64\native\Microsoft.Data.SqlClient.SNI.dll
 C:\Users\giugg\Desktop\Coding\Projects\GameNect\backend\GameNect.Api\bin\Debug\net11.0\runtimes\win-x86\native\Microsoft.Data.SqlClient.SNI.dll
+C:\Users\giugg\Desktop\Coding\Projects\GameNect\backend\GameNect.Api\bin\Debug\net11.0\Microsoft.AspNetCore.Authentication.JwtBearer.dll

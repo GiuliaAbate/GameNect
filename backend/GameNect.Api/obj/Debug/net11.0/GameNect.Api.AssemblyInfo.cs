@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("GameNect.Api")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+1f565aeea672db6718a49010637fc673e9ab80e0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+f5394af3872f0df0c0f3938bb2359ccf83266893")]
 [assembly: System.Reflection.AssemblyProductAttribute("GameNect.Api")]
 [assembly: System.Reflection.AssemblyTitleAttribute("GameNect.Api")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

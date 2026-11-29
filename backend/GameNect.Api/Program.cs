@@ -1,14 +1,35 @@
 using System.Text;
 using GameNect.Api.Context;
+using GameNect.Api.Entities;
+using GameNect.Api.Exceptions;
 using GameNect.Api.Helpers;
+using GameNect.Api.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+
+builder.Services.AddSwaggerGen(options =>
+{
+    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT",
+        Description = "Inserisci il token JWT."
+    });
+
+    options.AddSecurityRequirement(document =>
+        new OpenApiSecurityRequirement
+        {
+            [new OpenApiSecuritySchemeReference("Bearer", document)] = []
+        });
+});
 
 builder.Services.AddDbContext<GameNectDbContext>(options =>
     options.UseSqlServer(
@@ -63,9 +84,16 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             // Quale claim del token deve trattare come nome dell’utente 
             NameClaimType = "sub"
         };
+
+        opt.MapInboundClaims = false;
     });
 
 builder.Services.AddAuthorization();
+builder.Services.AddScoped<JwtTokenService>(_ =>
+    new JwtTokenService(signingKey, issuer, audience));
+
+builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
+builder.Services.AddScoped<IAuthService, AuthService>();
 
 var app = builder.Build();
 
