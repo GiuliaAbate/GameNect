@@ -107,7 +107,26 @@ public class AuthService : IAuthService
 
         // Salvataggio in database
         _context.Users.Add(user);
-        await _context.SaveChangesAsync();
+
+        try
+        {
+            await _context.SaveChangesAsync();
+        }
+        catch (DbUpdateException)
+        {
+            var usernameConflict = await _context.Users
+                .AnyAsync(u => u.Username == username && u.DeletedAt == null);
+
+            var emailConflict = await _context.Users
+                .AnyAsync(u => u.Email == email && u.DeletedAt == null);
+
+            if (usernameConflict || emailConflict)
+                throw new ApiException(
+                    ExceptionError.Conflict,
+                    "Username o email già utilizzati.");
+
+            throw;
+        }
 
         return new UserResponse
         {

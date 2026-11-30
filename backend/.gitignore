@@ -1,0 +1,4 @@
+**/bin/
+**/obj/
+.idea/**/workspace.xml
+.idea/**/vcs.xml

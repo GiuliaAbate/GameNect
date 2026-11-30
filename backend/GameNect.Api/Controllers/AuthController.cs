@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace GameNect.Api.Controllers;
 
 [ApiController]
-[Route("[controller]")]
+[Route("api/[controller]")]
 public class AuthController : ControllerBase
 {
     private readonly IAuthService _authService;
@@ -18,7 +18,7 @@ public class AuthController : ControllerBase
     }
 
     // Registrazione
-    [HttpPost("Register")]
+    [HttpPost("register")]
     [ProducesResponseType(typeof(UserResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
@@ -31,7 +31,7 @@ public class AuthController : ControllerBase
     }
 
     // Login
-    [HttpPost("Login")]
+    [HttpPost("login")]
     [ProducesResponseType(typeof(AuthResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -45,14 +45,14 @@ public class AuthController : ControllerBase
 
 
     [Authorize]
-    [HttpGet("Current")]
+    [HttpGet("current")]
     [ProducesResponseType(typeof(UserResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<UserResponse?>> GetCurrentUser()
     {
         // Si prende l'ID dal claim sub che viene letto.
-        var userIdValue = User.FindFirst("sub").Value;
+        var userIdValue = User.FindFirst("sub")?.Value;
 
         // Se il claim manca o non è un ID valido, risponde 401.
         if (!int.TryParse(

@@ -37,6 +37,8 @@ builder.Services.AddDbContext<GameNectDbContext>(options =>
     )
 );
 
+builder.Services.Configure<RouteOptions>(options => { options.LowercaseUrls = true; });
+
 builder.Services.AddControllers();
 
 // Gestione logger 
