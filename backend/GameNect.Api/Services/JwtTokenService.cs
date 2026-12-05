@@ -33,7 +33,7 @@ public class JwtTokenService
         {
             new Claim(JwtRegisteredClaimNames.Sub, user.UserId.ToString()),
             new Claim(JwtRegisteredClaimNames.Email, user.Email),
-            new Claim(JwtRegisteredClaimNames.Nickname, user.Username)
+            new Claim(JwtRegisteredClaimNames.Nickname, user.DisplayName)
         });
 
         var descriptor = new SecurityTokenDescriptor

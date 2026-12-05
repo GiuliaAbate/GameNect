@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="DataSourcePerFileMappings">
+    <file url="file://$PROJECT_DIR$/../database/VerifyDatabaseStructure.sql" value="60499974-0753-4656-a861-634b27708d80" />
+    <file url="file://$PROJECT_DIR$/../database/migrations/20261205_AddUsersDisplayName.sql" value="60499974-0753-4656-a861-634b27708d80" />
+    <file url="file://$PROJECT_DIR$/../database/tables/Users.sql" value="60499974-0753-4656-a861-634b27708d80" />
+  </component>
+</project>

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using GameNect.Api.Entities;
 using Microsoft.EntityFrameworkCore;
@@ -53,7 +53,8 @@ public partial class GameNectDbContext : DbContext
     public virtual DbSet<Tag> Tags { get; set; }
 
     public virtual DbSet<User> Users { get; set; }
-    
+
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Article>(entity =>
@@ -192,6 +193,8 @@ public partial class GameNectDbContext : DbContext
         modelBuilder.Entity<CommunityMember>(entity =>
         {
             entity.HasKey(e => new { e.UserId, e.CommunityId });
+
+            entity.HasIndex(e => new { e.CommunityId, e.Status, e.UserId }, "IX_CommunityMembers_CommunityId_Status");
 
             entity.Property(e => e.JoinedAt).HasPrecision(3);
             entity.Property(e => e.LeftAt).HasPrecision(3);
@@ -405,6 +408,7 @@ public partial class GameNectDbContext : DbContext
             entity.Property(e => e.CoverUrl).HasMaxLength(2048);
             entity.Property(e => e.CreatedAt).HasPrecision(3);
             entity.Property(e => e.DeletedAt).HasPrecision(3);
+            entity.Property(e => e.DisplayName).HasMaxLength(50);
             entity.Property(e => e.Email).HasMaxLength(255);
             entity.Property(e => e.PasswordHash).HasMaxLength(255);
             entity.Property(e => e.UpdatedAt).HasPrecision(3);

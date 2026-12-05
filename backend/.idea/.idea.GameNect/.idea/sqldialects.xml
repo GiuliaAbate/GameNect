@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="SqlDialectMappings">
+    <file url="file://$PROJECT_DIR$/../database/VerifyDatabaseStructure.sql" dialect="TSQL" />
+    <file url="file://$PROJECT_DIR$/../database/migrations/20261205_AddUsersDisplayName.sql" dialect="TSQL" />
+    <file url="file://$PROJECT_DIR$/../database/tables/ArticleMedias.sql" dialect="TSQL" />
+    <file url="file://$PROJECT_DIR$/../database/tables/ArticleTags.sql" dialect="TSQL" />
+    <file url="file://$PROJECT_DIR$/../database/tables/Articles.sql" dialect="TSQL" />
+    <file url="file://$PROJECT_DIR$/../database/tables/Categories.sql" dialect="TSQL" />
+    <file url="file://$PROJECT_DIR$/../database/tables/Comments.sql" dialect="TSQL" />
+    <file url="file://$PROJECT_DIR$/../database/tables/Communities.sql" dialect="TSQL" />
+    <file url="file://$PROJECT_DIR$/../database/tables/CommunityCategories.sql" dialect="TSQL" />
+    <file url="file://$PROJECT_DIR$/../database/tables/CommunityMembers.sql" dialect="TSQL" />
+    <file url="file://$PROJECT_DIR$/../database/tables/ConversationParticipants.sql" dialect="TSQL" />
+    <file url="file://$PROJECT_DIR$/../database/tables/Conversations.sql" dialect="TSQL" />
+    <file url="file://$PROJECT_DIR$/../database/tables/Follows.sql" dialect="TSQL" />
+    <file url="file://$PROJECT_DIR$/../database/tables/Games.sql" dialect="TSQL" />
+    <file url="file://$PROJECT_DIR$/../database/tables/Messages.sql" dialect="TSQL" />
+    <file url="file://$PROJECT_DIR$/../database/tables/Notifications.sql" dialect="TSQL" />
+    <file url="file://$PROJECT_DIR$/../database/tables/Platforms.sql" dialect="TSQL" />
+    <file url="file://$PROJECT_DIR$/../database/tables/PostMedias.sql" dialect="TSQL" />
+    <file url="file://$PROJECT_DIR$/../database/tables/Posts.sql" dialect="TSQL" />
+    <file url="file://$PROJECT_DIR$/../database/tables/Reactions.sql" dialect="TSQL" />
+    <file url="file://$PROJECT_DIR$/../database/tables/Tags.sql" dialect="TSQL" />
+    <file url="file://$PROJECT_DIR$/../database/tables/UserFavoriteGames.sql" dialect="TSQL" />
+    <file url="file://$PROJECT_DIR$/../database/tables/UserPlatforms.sql" dialect="TSQL" />
+    <file url="file://$PROJECT_DIR$/../database/tables/Users.sql" dialect="TSQL" />
+  </component>
+</project>

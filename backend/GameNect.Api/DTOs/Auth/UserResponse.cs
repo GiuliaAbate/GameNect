@@ -7,6 +7,8 @@ public class UserResponse
 
     public string Username { get; set; } = null!;
 
+    public string DisplayName { get; set; } = null!;
+
     public string? AvatarUrl { get; set; }
 
     public bool IsPrivate { get; set; }

@@ -1,6 +1,7 @@
 CREATE TABLE [dbo].[Users] (
     [UserId]       INT             IDENTITY (1, 1) NOT NULL,
     [Username]     NVARCHAR (30)   NOT NULL,
+    [DisplayName]  NVARCHAR (50)   NOT NULL,
     [Email]        NVARCHAR (255)  NOT NULL,
     [PasswordHash] NVARCHAR (255)  NOT NULL,
     [Bio]          NVARCHAR (500)  NULL,

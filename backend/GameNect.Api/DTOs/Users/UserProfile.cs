@@ -5,6 +5,7 @@ public class UserProfile
 {
     public int UserId { get; set; }
     public string Username { get; set; } = null!;
+    public string DisplayName { get; set; } = null!;
     public string? Bio { get; set; }
     public string? AvatarUrl { get; set; }
     public string? CoverUrl { get; set; }

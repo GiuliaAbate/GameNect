@@ -9,6 +9,9 @@ public class RegisterRequest
     [StringLength(30, MinimumLength = 3)]
     public string Username { get; set; } = null!;
 
+    [StringLength(50)]
+    public string? DisplayName { get; set; }
+
     [Required]
     [EmailAddress]
     [StringLength(255)]

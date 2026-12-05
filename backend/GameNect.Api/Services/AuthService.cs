@@ -60,6 +60,9 @@ public class AuthService : IAuthService
         // Normalizzazione
         var username = request.Username.Trim();
         var email = request.Email.Trim().ToLowerInvariant();
+        var displayName = string.IsNullOrWhiteSpace(request.DisplayName)
+            ? username
+            : request.DisplayName.Trim();
 
         // Controlli sulla lunghezza
         if (username.Length is < 3 or > 30)
@@ -71,6 +74,11 @@ public class AuthService : IAuthService
             throw new ApiException(
                 ExceptionError.BadRequest,
                 "L'email supera la lunghezza consentita.");
+
+        if (displayName.Length > 50)
+            throw new ApiException(
+                ExceptionError.BadRequest,
+                "Il nome visualizzato può avere al massimo 50 caratteri.");
 
         if (request.Password.Length < 8)
             throw new ApiException(
@@ -98,6 +106,7 @@ public class AuthService : IAuthService
         var user = new User
         {
             Username = username,
+            DisplayName = displayName,
             Email = email,
             IsPrivate = false,
             CreatedAt = DateTime.UtcNow
@@ -132,6 +141,7 @@ public class AuthService : IAuthService
         {
             UserId = user.UserId,
             Username = user.Username,
+            DisplayName = user.DisplayName,
             AvatarUrl = user.AvatarUrl,
             IsPrivate = user.IsPrivate
         };
@@ -204,6 +214,7 @@ public class AuthService : IAuthService
             {
                 UserId = user.UserId,
                 Username = user.Username,
+                DisplayName = user.DisplayName,
                 AvatarUrl = user.AvatarUrl,
                 IsPrivate = user.IsPrivate
             }
@@ -219,6 +230,7 @@ public class AuthService : IAuthService
             {
                 UserId = u.UserId,
                 Username = u.Username,
+                DisplayName = u.DisplayName,
                 AvatarUrl = u.AvatarUrl,
                 IsPrivate = u.IsPrivate
             })

@@ -1,8 +1,9 @@
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
 using System.Text;
 using GameNect.Api.Context;
 using GameNect.Api.Entities;
 using GameNect.Api.Exceptions;
-using GameNect.Api.Helpers;
 using GameNect.Api.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
@@ -88,6 +89,33 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         };
 
         opt.MapInboundClaims = false;
+
+        opt.Events = new JwtBearerEvents
+        {
+            OnTokenValidated = async context =>
+            {
+                var userIdValue = context.Principal?
+                    .FindFirstValue(JwtRegisteredClaimNames.Sub);
+
+                if (!int.TryParse(userIdValue, out var userId))
+                {
+                    context.Fail("Token non valido");
+                    return;
+                }
+
+                var dbContext = context.HttpContext.RequestServices
+                    .GetRequiredService<GameNectDbContext>();
+
+                var userExists = await dbContext.Users
+                    .AsNoTracking()
+                    .AnyAsync(u =>
+                        u.UserId == userId &&
+                        u.DeletedAt == null);
+
+                if (!userExists)
+                    context.Fail("Account non più disponibile");
+            }
+        };
     });
 
 builder.Services.AddAuthorization();
