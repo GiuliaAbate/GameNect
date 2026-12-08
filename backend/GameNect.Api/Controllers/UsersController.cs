@@ -1,6 +1,8 @@
 ﻿using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using GameNect.Api.DTOs.Follows;
 using GameNect.Api.DTOs.Users;
+using GameNect.Api.Helpers;
 using GameNect.Api.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -18,6 +20,7 @@ public class UsersController : ControllerBase
         _userService = userService;
     }
 
+    // Prendere informazioni del profilo personale (utente loggato)
     [Authorize]
     [HttpGet("me")]
     public async Task<IActionResult> GetPersonalProfileAsync()
@@ -31,15 +34,17 @@ public class UsersController : ControllerBase
         return Ok(result);
     }
 
+    // Recuperare informazioni di un profilo tramite username
     [HttpGet("{username}")]
     public async Task<UserProfile?> GetUserProfileAsync(string username)
     {
         return await _userService.GetUserProfileAsync(username);
     }
 
+    // Aggiornamento dati del profilo personale
     [Authorize]
     [HttpPatch("me")]
-    public async Task<IActionResult> UpdatePersonalProfile(
+    public async Task<IActionResult> UpdatePersonalProfileAsync(
         [FromBody] UpdateProfile request)
     {
         var userIdValue = User.FindFirstValue(JwtRegisteredClaimNames.Sub);
@@ -54,9 +59,10 @@ public class UsersController : ControllerBase
         return Ok(result);
     }
 
+    // Cancellazione account
     [Authorize]
     [HttpDelete("me")]
-    public async Task<IActionResult> DeletePersonalAccount()
+    public async Task<IActionResult> DeletePersonalAccountAsync()
     {
         var userIdValue = User.FindFirstValue(JwtRegisteredClaimNames.Sub);
 
@@ -66,5 +72,45 @@ public class UsersController : ControllerBase
         await _userService.DeletePersonalProfileAsync(userId);
 
         return NoContent();
+    }
+
+    [Authorize]
+    [HttpGet("{userId:int}/followers")]
+    [ProducesResponseType(typeof(PaginatedResponse<FollowUserResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<PaginatedResponse<FollowUserResponse>>> GetFollowersAsync(
+        int userId,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = PaginationHelper.DefaultPageSize)
+    {
+        var currentUserIdValue = User.FindFirstValue(JwtRegisteredClaimNames.Sub);
+        if (!int.TryParse(currentUserIdValue, out var currentUserId))
+            return Unauthorized();
+
+        var result = await _userService.GetFollowersAsync(userId, currentUserId, page, pageSize);
+        return Ok(result);
+    }
+
+    [Authorize]
+    [HttpGet("{userId:int}/following")]
+    [ProducesResponseType(typeof(PaginatedResponse<FollowUserResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<PaginatedResponse<FollowUserResponse>>> GetFollowingAsync(
+        int userId,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = PaginationHelper.DefaultPageSize)
+    {
+        var currentUserIdValue = User.FindFirstValue(JwtRegisteredClaimNames.Sub);
+        if (!int.TryParse(currentUserIdValue, out var currentUserId))
+            return Unauthorized();
+
+        var result = await _userService.GetFollowingAsync(userId, currentUserId, page, pageSize);
+        return Ok(result);
     }
 }

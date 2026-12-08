@@ -1,5 +1,7 @@
 ﻿using GameNect.Api.Context;
+using GameNect.Api.DTOs.Follows;
 using GameNect.Api.DTOs.Users;
+using GameNect.Api.Entities;
 using GameNect.Api.Helpers;
 using GameNect.Api.Models.Enums;
 using Microsoft.EntityFrameworkCore;
@@ -12,6 +14,13 @@ public interface IUserService
     Task<UserProfile?> GetUserProfileAsync(string username);
     Task<PersonalProfile> UpdatePersonalProfileAsync(int userId, UpdateProfile request);
     Task DeletePersonalProfileAsync(int userId);
+
+    Task<PaginatedResponse<FollowUserResponse>>
+        GetFollowersAsync(int userId, int currentUserId, int page = 1,
+            int pageSize = PaginationHelper.DefaultPageSize);
+
+    Task<PaginatedResponse<FollowUserResponse>> GetFollowingAsync(int userId, int currentUserId, int page = 1,
+        int pageSize = PaginationHelper.DefaultPageSize);
 }
 
 public class UserService : IUserService
@@ -23,7 +32,7 @@ public class UserService : IUserService
         _context = context;
     }
 
-    // GET informazioni personali del proprio profilo
+    // GET informazioni personali del profilo
     public async Task<PersonalProfile?> GetPersonalProfileAsync(int userId)
     {
         var personalProfile = await _context.Users
@@ -186,5 +195,126 @@ public class UserService : IUserService
         user.UpdatedAt = now;
 
         await _context.SaveChangesAsync();
+    }
+
+    // GET recuperare followers
+    public async Task<PaginatedResponse<FollowUserResponse>> GetFollowersAsync(int userId, int currentUserId,
+        int page, int pageSize)
+    {
+        // Controllo che utente esista
+        var existingUser = await _context.Users
+            .FirstOrDefaultAsync(u =>
+                u.UserId == userId &&
+                u.DeletedAt == null);
+
+        if (existingUser == null)
+            throw new ApiException(ExceptionError.NotFound, "Utente non trovato");
+
+        // Verificare che l'utente autenticato abbia i permessi per visualizzare la lista.
+        await EnsureCanViewFollowListsAsync(existingUser, currentUserId);
+
+        // Calcolare quanti elementi saltare in base alla pagina richiesta.
+        var offset = PaginationHelper.GetOffset(page, pageSize);
+
+        // Recuperare le relazioni di follow attive e accettate
+        var query = _context.Follows
+            .Where(f =>
+                f.FollowedUserId == userId &&
+                f.Status == (byte)FollowStatus.Accepted &&
+                f.DeletedAt == null &&
+                f.FollowerUser.DeletedAt == null);
+
+        var totalCount = await query.CountAsync();
+
+        // Recuperare soltanto gli utenti appartenenti alla pagina richiesta.
+        var followers = await query
+            .OrderBy(f => f.CreatedAt)
+            .ThenBy(f => f.FollowerUserId)
+            .Select(f => new FollowUserResponse
+            {
+                UserId = f.FollowerUser.UserId,
+                Username = f.FollowerUser.Username,
+                DisplayName = f.FollowerUser.DisplayName,
+                AvatarUrl = f.FollowerUser.AvatarUrl,
+                IsPrivate = f.FollowerUser.IsPrivate,
+                IsFollowedByCurrentUser = _context.Follows.Any(cf =>
+                    cf.FollowerUserId == currentUserId &&
+                    cf.FollowedUserId == f.FollowerUserId &&
+                    cf.Status == (byte)FollowStatus.Accepted &&
+                    cf.DeletedAt == null)
+            })
+            // Saltare gli elementi delle pagine precedenti.
+            .Skip(offset)
+            // Limitare il risultato al numero massimo di elementi richiesti.
+            .Take(pageSize)
+            .ToListAsync();
+
+        // Costruzione della risposta con helper
+        return PaginationHelper.CreateResponse(followers, page, pageSize, totalCount);
+    }
+
+    // GET recuperare followings
+    public async Task<PaginatedResponse<FollowUserResponse>> GetFollowingAsync(int userId, int currentUserId,
+        int page, int pageSize)
+    {
+        var existingUser = await _context.Users
+            .FirstOrDefaultAsync(u =>
+                u.UserId == userId &&
+                u.DeletedAt == null);
+
+        if (existingUser == null)
+            throw new ApiException(ExceptionError.NotFound, "Utente non trovato");
+
+        var offset = PaginationHelper.GetOffset(page, pageSize);
+
+        await EnsureCanViewFollowListsAsync(existingUser, currentUserId);
+
+        var query = _context.Follows
+            .Where(f =>
+                f.FollowerUserId == userId &&
+                f.Status == (byte)FollowStatus.Accepted &&
+                f.DeletedAt == null &&
+                f.FollowedUser.DeletedAt == null);
+
+        var totalCount = await query.CountAsync();
+
+        var following = await query
+            .OrderBy(f => f.CreatedAt)
+            .ThenBy(f => f.FollowedUserId)
+            .Select(f => new FollowUserResponse
+            {
+                UserId = f.FollowedUser.UserId,
+                Username = f.FollowedUser.Username,
+                DisplayName = f.FollowedUser.DisplayName,
+                AvatarUrl = f.FollowedUser.AvatarUrl,
+                IsPrivate = f.FollowedUser.IsPrivate,
+                IsFollowedByCurrentUser = _context.Follows.Any(cf =>
+                    cf.FollowerUserId == currentUserId &&
+                    cf.FollowedUserId == f.FollowedUserId &&
+                    cf.Status == (byte)FollowStatus.Accepted &&
+                    cf.DeletedAt == null)
+            })
+            .Skip(offset)
+            .Take(pageSize)
+            .ToListAsync();
+
+        return PaginationHelper.CreateResponse(following, page, pageSize, totalCount);
+    }
+
+    private async Task EnsureCanViewFollowListsAsync(User profileUser, int currentUserId)
+    {
+        if (!profileUser.IsPrivate || profileUser.UserId == currentUserId)
+            return;
+
+        var isAcceptedFollower = await _context.Follows.AnyAsync(f =>
+            f.FollowerUserId == currentUserId &&
+            f.FollowedUserId == profileUser.UserId &&
+            f.Status == (byte)FollowStatus.Accepted &&
+            f.DeletedAt == null);
+
+        if (!isAcceptedFollower)
+            throw new ApiException(
+                ExceptionError.Forbidden,
+                "Non hai i permessi per visualizzare queste liste.");
     }
 }

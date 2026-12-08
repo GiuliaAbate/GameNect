@@ -44,6 +44,7 @@ public class AuthController : ControllerBase
     }
 
 
+    // Recuperare utente corrente loggato
     [Authorize]
     [HttpGet("current")]
     [ProducesResponseType(typeof(UserResponse), StatusCodes.Status200OK)]
